@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Документооборот</title>
+<style>
+:root{--bg:#f3f5f9;--panel:#fff;--ink:#1a2238;--mute:#667089;--line:#dde2ec;--head:#1b2a4a;--headink:#fff;--acc:#2f5bd8;
+--over:#f6c9b4;--hot:#ffe38a;--ok:#c6e3b5;--closed:#d8dce3;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10141f;--panel:#181e2d;--ink:#e6e9f2;--mute:#9099b0;--line:#2a3247;--head:#22305a;--acc:#7a9bff;
+--over:#6b3a2a;--hot:#6b5a1c;--ok:#2f5a2a;--closed:#333a4a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px;background:var(--head);color:var(--headink)}
+h1{font-size:18px;margin:0 12px 0 0;font-weight:600}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;color:#cfd7ee;padding:7px 14px;border-radius:6px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:rgba(255,255,255,.16);color:#fff}
+.sp{flex:1}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--acc);color:#fff;border:0;padding:7px 14px;border-radius:6px;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+header .btn.ghost{border-color:rgba(255,255,255,.35);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{padding:16px 20px;max-width:1500px;margin:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.bar input,.bar select{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.legend{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;border:2px solid transparent;color:#1a2238}
+.chip.on{border-color:var(--ink)}
+.s-over{background:var(--over)}.s-hot{background:var(--hot)}.s-ok{background:var(--ok)}.s-closed{background:var(--closed)}.s-none{background:var(--line)}
+.wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:980px}
+th{background:var(--head);color:var(--headink);text-align:left;padding:9px 10px;font-weight:600;white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+td.state{width:10px;padding:0}td.state i{display:block;width:8px;height:100%;min-height:36px}
+.st{display:inline-block;padding:2px 9px;border-radius:12px;background:color-mix(in srgb,var(--acc) 16%,transparent);font-size:12.5px;font-weight:600}
+.num{text-align:right;white-space:nowrap}.mute{color:var(--mute)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(10,14,25,.5)}
+form{padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+form h2{grid-column:1/-1;margin:0;font-size:16px}
+label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mute)}
+label.full,.acts{grid-column:1/-1}
+label input,label select,label textarea{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.acts .del{margin-right:auto;color:#c0392b;border-color:#c0392b}
+.route{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start}
+.route b{min-width:230px;max-width:230px}.route div{flex:1;white-space:pre-line}
+.route button{background:none;border:0;color:var(--mute);cursor:pointer}
+@media(max-width:600px){form{grid-template-columns:1fr}.route{flex-direction:column}.route b{max-width:none}}
+
+.mob{display:none}.tools{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){
+header{padding:10px 14px;gap:8px}h1{font-size:16px}
+.mob{display:block}
+.tools{display:none;width:100%;flex-direction:column}.tools.open{display:flex}
+.tools .btn{padding:11px 14px;text-align:left}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--head);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 12px rgba(0,0,0,.2)}
+nav button{flex:1;padding:11px 4px;font-size:13.5px}
+main{padding:12px 12px calc(84px + env(safe-area-inset-bottom,0px))}
+.bar input[type=search]{flex:1;min-width:0}
+.bar .btn{padding:10px 14px}
+.legend{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}.chip{white-space:nowrap;padding:5px 12px}
+.wrap{background:none;border:0;overflow:visible}
+table.m{min-width:0!important;display:block}table.m thead{display:none}table.m tbody{display:block}
+table.m tr.row{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px 11px 20px;margin-bottom:8px}
+table.m td{display:block;border:0;padding:0;text-align:left}
+table.m td.hide,table.m td:empty{display:none}
+table.m td.state{display:block;position:absolute;left:0;top:0;bottom:0;width:7px}
+table.m td.state i{height:100%;min-height:0;width:7px;border-radius:10px 0 0 10px}
+table.m td[data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-size:12px}
+table.m .n{order:1;grid-column:1/-1;font-size:15px}table.m .ty{order:2;grid-column:1/-1}
+table.m .stg{order:3;grid-column:1/-1;margin:2px 0}table.m .dl{order:4}table.m .wh{order:5}
+table.m .sm{order:6}table.m .co{order:7}table.m .nt{order:8;grid-column:1/-1}
+table.t tr.row{grid-template-columns:auto 1fr;gap:3px 12px;padding-left:14px}
+table.t td.ck{display:block;grid-row:1/5;padding-top:2px}table.t td:not(.ck){grid-column:2}
+table.t input[type=checkbox]{width:22px;height:22px}
+dialog{width:100vw;max-width:100vw;max-height:92vh;margin:auto 0 0;border-radius:14px 14px 0 0;overflow:auto}
+form{grid-template-columns:1fr;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+label input,label select,label textarea{font-size:16px;padding:10px}
+.acts .btn{padding:10px 16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Документооборот</h1>
+  <nav role="tablist">
+    <button role="tab" data-tab="docs" aria-selected="true">Документы</button>
+    <button role="tab" data-tab="tasks" aria-selected="false">Задачи</button>
+    <button role="tab" data-tab="routes" aria-selected="false">Маршруты</button>
+  </nav>
+  <span class="sp"></span>
+  <button class="btn ghost mob" id="mbtn" aria-expanded="false">Меню</button>
+  <div class="tools" id="tools">
+  <button class="btn ghost" id="csv">Скачать CSV</button>
+  <button class="btn ghost" id="exp">Сохранить копию</button>
+  <button class="btn ghost" id="imp">Загрузить копию</button>
+  </div>
+  <input type="file" id="file" accept=".json" hidden>
+</header>
+<main id="app"></main>
+<dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+
+<script>
+const KEY='doc-tracker-v1';
+const STAGES=['Отработан','На подпись директору','БЗ','Сальникова','ОЭБ','ФО','ГППА','Закрыт'];
+const CLOSED=['Отработан','Закрыт'];
+const seed={
+docs:[
+['Счет на бп','счет','','','Отработан','','','','','ООО "8БИТ"'],
+['УПД Принцип за ноябрь','УПД 5033','2026-11-30','','Отработан','бз->сальниковой','2026-12-11','','22512','ООО "Принцип"'],
+['Счет Принцип за ноябрь','Счет 6566','2026-11-30','','На подпись директору','в канцелярии','','','22512','ООО "Принцип"'],
+['УПД АстралСофт за ноябрь','','','','Сальникова','','','Подписать в ЭДО / нет в это','2900','ООО "АстралСофт"'],
+['УПД АстралСофт за ноябрь','','','','Сальникова','','','Подписать в ЭДО / нет в это','5800','ООО "АстралСофт"'],
+['Счет на ЕСЭД','Счет УТ-230','2026-10-30','','На подпись директору','в канцелярии','2026-12-11','','458000','ООО "Мастерская систем"'],
+['УПД на ЕСЭД','УПД УТ-172','2026-10-30','','Сальникова','в бз->сальниковой','2026-12-11','Подписать в ЭДО','458000','ООО "Мастерская систем"'],
+['Счет ИТ Эксп','Счет 8-00000379','2026-12-03','','На подпись директору','','','','7751','ООО "ИТ Эксперт"'],
+['УПД ИТ Экс','УПД 1237','2026-12-08','','На подпись директору','','','','7751','ООО "ИТ Эксперт"'],
+['Акт ИТ Экс','Акт 8-00344','2026-12-08','','На подпись директору','','','','7751','ООО "ИТ Эксперт"']
+].map(a=>({id:uid(),name:a[0],type:a[1],reg:a[2],deadline:a[3],stage:a[4],who:a[5],moved:a[6],note:a[7],sum:a[8],company:a[9]})),
+tasks:[
+['Поменять местами ПК Гитина и Скорлупкина','Скинуть файлы Гитина','11.12.2026',true],
+['Установить на ПК ОК Контур Экстерн, Крипто ПРО и ЭЦП Чурочкина','','11.12.2026',true],
+['Приобретение для ФО двух флешек по 64 ГБ','','14-20.12.2026',false],
+['Маргарите Михайловне настроить вход в е-список','','14.12.2026',false],
+['Поискать лом Компас электрик, установить на ПК Минину','','',false]
+].map(a=>({id:uid(),text:a[0],note:a[1],date:a[2],who:'',done:a[3]})),
+routes:[
+['Счет по договору','1. Директору на подпись\n2. В ФО с копией акта/УПД'],
+['Счет не по договору (до 8 тыс)','1. Директору\n2. В ФО'],
+['Счет не по договору (от 8 до 10 тыс)','1. Директору\n2. БЗ\n3. ФО'],
+['Счет не по договору (свыше 10 тыс)','1. ОЭБ (с альтернативным КП)\n2. Директору на подпись\n3. БЗ\n4. ФО'],
+['Акты/УПД (подписанные директором)','1. БЗ\n2. Сальникова'],
+['Договор: заправка и ремонт картриджей','1. ТЗ — на подпись директору\n2. Заявка-обоснование и Прил. 11 — согласовать в ГППА\n3. Прил. 11 (после согласования с ГППА) — в БЗ\n4. Договор сначала в ОЭБ, далее по листу согласования в любом порядке']
+].map(a=>({id:uid(),title:a[0],steps:a[1]}))
+};
+function uid(){return Math.random().toString(36).slice(2,10)}
+let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db||!db.docs)db=seed;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+let tab='docs',q='',flt='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d?d.split('-').reverse().join('.'):'';
+function state(d){
+  if(CLOSED.includes(d.stage))return'closed';
+  if(!d.deadline)return'none';
+  const days=Math.floor((new Date(d.deadline)-new Date(new Date().toDateString()))/864e5);
+  return days<0?'over':days<=2?'hot':'ok';
+}
+const LBL={over:'Просрочен',hot:'Горит',ok:'В срок',closed:'Закрыт'};
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('#app').innerHTML=tab==='docs'?docsView():tab==='tasks'?tasksView():routesView();
+}
+function docsView(){
+  const list=db.docs.filter(d=>(!q||JSON.stringify(d).toLowerCase().includes(q))&&(!flt||state(d)===flt));
+  return `<div class="bar"><button class="btn" data-act="new">+ Документ</button>
+  <input id="q" type="search" placeholder="Поиск по названию, компании, комментарию" value="${esc(q)}" size="34">
+  <div class="legend">${Object.entries(LBL).map(([k,v])=>`<span class="chip s-${k} ${flt===k?'on':''}" data-flt="${k}">${v} · ${db.docs.filter(d=>state(d)===k).length}</span>`).join('')}</div></div>
+  <div class="wrap"><table class="m"><thead><tr><th></th><th>№</th><th>Документ</th><th>Тип</th><th>Дата рег.</th><th>Дедлайн</th><th>Этап</th><th>У кого сейчас</th><th>Передан</th><th>Комментарий</th><th class="num">Сумма</th><th>Компания</th></tr></thead><tbody>
+  ${list.map((d,i)=>`<tr class="row" data-id="${d.id}"><td class="state"><i class="s-${state(d)}" title="${LBL[state(d)]||'Без дедлайна'}"></i></td><td class="hide">${i+1}</td><td class="n"><b>${esc(d.name)}</b></td><td class="ty mute">${esc(d.type)}</td><td class="hide">${fd(d.reg)}</td><td class="dl" data-l="Дедлайн">${fd(d.deadline)}</td><td class="stg">${d.stage?`<span class="st">${esc(d.stage)}</span>`:''}</td><td class="wh" data-l="У кого">${esc(d.who)}</td><td class="hide">${fd(d.moved)}</td><td class="nt mute">${esc(d.note)}</td><td class="num sm" data-l="Сумма">${d.sum?Number(d.sum).toLocaleString('ru-RU'):''}</td><td class="co">${esc(d.company)}</td></tr>`).join('')||''}
+  </tbody></table>${list.length?'':'<div class="empty">Ничего не найдено. Добавь документ или сбрось фильтр.</div>'}</div>`;
+}
+function tasksView(){
+  return `<div class="bar"><button class="btn" data-act="new">+ Задача</button></div><div class="wrap"><table class="m t" style="min-width:640px"><thead><tr><th></th><th>Содержание задания</th><th>Комментарии</th><th>Дата</th><th>Исполнитель</th></tr></thead><tbody>
+  ${db.tasks.map(t=>`<tr class="row" data-id="${t.id}" style="${t.done?'opacity:.55':''}"><td class="ck"><input type="checkbox" data-done="${t.id}" ${t.done?'checked':''} aria-label="Выполнено"></td><td style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</td><td class="mute">${esc(t.note)}</td><td data-l="Дата">${esc(t.date)}</td><td data-l="Исполнитель">${esc(t.who)}</td></tr>`).join('')}
+  </tbody></table>${db.tasks.length?'':'<div class="empty">Задач нет.</div>'}</div>`;
+}
+function routesView(){
+  return `<div class="bar"><button class="btn" data-act="new">+ Маршрут</button><span class="mute">Кто за кем подписывает — для каждого типа документа</span></div>
+  ${db.routes.map(r=>`<div class="route"><b>${esc(r.title)}</b><div>${esc(r.steps)}</div><button data-id="${r.id}" title="Изменить">Изменить</button></div>`).join('')}`;
+}
+const F={
+docs:[['name','Название документа','text',1],['type','Тип / номер','text'],['company','Компания','text'],['reg','Дата регистрации','date'],['deadline','Дедлайн','date'],['stage','Этап','text','stages'],['who','У кого сейчас','text'],['moved','Дата передачи на этап','date'],['sum','Сумма','number'],['note','Комментарий','textarea',1]],
+tasks:[['text','Содержание задания','textarea',1],['note','Комментарий','text'],['date','Дата','text'],['who','Исполнитель','text']],
+routes:[['title','Тип документа','text',1],['steps','Шаги (каждый с новой строки)','textarea',1]]};
+const NAMES={docs:'документ',tasks:'задачу',routes:'маршрут'};
+function openForm(id){
+  const item=id?db[tab].find(x=>x.id===id):{};
+  $('#frm').innerHTML=`<h2>${id?'Изменить':'Добавить'} ${NAMES[tab]}</h2>`+F[tab].map(([k,l,t,full])=>{
+    const v=esc(item[k]);
+    const inp=t==='textarea'?`<textarea name="${k}" rows="3">${v}</textarea>`:`<input name="${k}" type="${t}" value="${v}" ${t==='text'&&full==='stages'?'list="stages"':''}>`;
+    return `<label class="${full===1?'full':''}">${l}${inp}</label>`}).join('')+
+  `<datalist id="stages">${STAGES.map(s=>`<option value="${s}">`).join('')}</datalist>
+  <div class="acts">${id?'<button type="button" class="btn ghost del">Удалить</button>':''}<button type="button" class="btn ghost" value="x">Отмена</button><button class="btn" value="ok">Сохранить</button></div>`;
+  const dlg=$('#dlg');dlg.showModal();
+  dlg.querySelector('input,textarea').focus();
+  $('#frm').onclick=e=>{
+    if(e.target.matches('.del')&&confirm('Удалить запись?')){db[tab]=db[tab].filter(x=>x.id!==id);save();dlg.close();render()}
+    else if(e.target.value==='x')dlg.close()};
+  $('#frm').onsubmit=e=>{
+    const o=Object.fromEntries(new FormData($('#frm')));
+    if(id)Object.assign(item,o);else{item.id=uid();Object.assign(item,o);if(tab==='tasks')item.done=false;db[tab].push(item)}
+    save();render()};
+}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset.tab){tab=t.dataset.tab;flt='';render()}
+  else if(t.dataset.act==='new')openForm();
+  else if(t.dataset.flt){flt=flt===t.dataset.flt?'':t.dataset.flt;render()}
+  else if(t.dataset.done!==undefined){const x=db.tasks.find(a=>a.id===t.dataset.done);x.done=t.checked;save();render()}
+  else{const r=t.closest('[data-id]');if(r&&!t.closest('dialog'))openForm(r.dataset.id)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value.toLowerCase();const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}});
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+$('#mbtn').onclick=()=>{const o=$('#tools').classList.toggle('open');$('#mbtn').setAttribute('aria-expanded',o)};
+$('#tools').addEventListener('click',()=>$('#tools').classList.remove('open'));
+$('#exp').onclick=()=>dl('doc-tracker-backup.json',JSON.stringify(db,null,1),'application/json');
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.docs)throw 0;db=j;save();render()}catch(_){alert('Не получилось прочитать файл: нужна копия, сохранённая кнопкой «Сохранить копию».')}})};
+$('#csv').onclick=()=>{
+  const cols=['name','type','reg','deadline','stage','who','moved','note','sum','company'];
+  const head=['Название','Тип','Дата регистрации','Дедлайн','Этап','У кого сейчас','Дата передачи','Комментарий','Сумма','Компания'];
+  const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  dl('documents.csv','\ufeff'+[head,...db.docs.map(d=>cols.map(c=>d[c]))].map(r=>r.map(cell).join(';')).join('\n'),'text/csv')};
+render();
+</script>
+</body>
+</html>
